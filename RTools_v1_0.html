@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REZEN ToolS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* === CSS Variables === */
+        :root {
+            --bg-primary: #0B0B0F;
+            --bg-card: rgba(30, 30, 46, 0.6);
+            --bg-input: rgba(15, 15, 25, 0.8);
+            --primary: #7C3AED;
+            --primary-hover: #6D28D9;
+            --primary-glow: rgba(124, 58, 237, 0.5);
+            --text-primary: #FFFFFF;
+            --text-secondary: #E5E7EB;
+            --text-muted: #9CA3AF;
+            --border-color: rgba(124, 58, 237, 0.3);
+            --success: #10B981;
+            --error: #EF4444;
+            --radius-lg: 20px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+            --shadow-md: 0 4px 20px rgba(0,0,0,0.4);
+            --shadow-glow: 0 0 25px rgba(124, 58, 237, 0.3);
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* === Reset & Base === */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html { scroll-behavior: smooth; }
+        
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-secondary);
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* === Background Effects === */
+        .bg-glow {
+            position: fixed;
+            width: 400px;            height: 400px;
+            background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
+            border-radius: 50%;
+            z-index: -1;
+            animation: glowFloat 15s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .bg-glow:nth-child(1) { top: -100px; left: -100px; animation-delay: 0s; }
+        .bg-glow:nth-child(2) { bottom: -100px; right: -100px; animation-delay: -5s; opacity: 0.6; }
+        .bg-glow:nth-child(3) { top: 50%; left: 50%; transform: translate(-50%, -50%); animation-delay: -10s; opacity: 0.3; width: 600px; height: 600px; }
+
+        @keyframes glowFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(30px, -30px) scale(1.05); }
+            50% { transform: translate(-20px, 20px) scale(0.95); }
+            75% { transform: translate(20px, 10px) scale(1.02); }
+        }
+
+        /* === Container === */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* === Header === */
+        header {
+            text-align: center;
+            padding: 40px 20px 30px;
+            animation: slideDown 0.6s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: 3px;
+            text-shadow: 0 0 20px var(--primary-glow);
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #fff, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .tagline {
+            color: var(--text-muted);
+            font-size: 1.15rem;
+            font-weight: 300;
+        }
+
+        /* === Navigation === */
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin: 25px 0 35px;
+            flex-wrap: wrap;
+            justify-content: center;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .nav-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 12px 20px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn:hover {
+            background: rgba(124, 58, 237, 0.15);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .nav-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: var(--shadow-glow);
+            transform: translateY(-2px);        }
+
+        /* === Tool Sections === */
+        .tool-section {
+            display: none;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            backdrop-filter: blur(15px);
+            animation: slideUp 0.4s ease;
+            box-shadow: var(--shadow-md);
+        }
+
+        .tool-section.active { display: block; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(25px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tool-header {
+            margin-bottom: 25px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .tool-title {
+            font-size: 1.6rem;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tool-title::before {
+            content: '';
+            width: 4px;
+            height: 22px;
+            background: var(--primary);
+            border-radius: 2px;
+        }
+
+        .tool-desc {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* === Forms & Inputs === */        .input-group { margin-bottom: 18px; }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 14px 16px;
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-glow);
+        }
+
+        textarea {
+            min-height: 140px;
+            resize: vertical;
+            line-height: 1.5;
+        }
+
+        /* === Buttons === */
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            max-width: 280px;        }
+
+        .btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .btn:active { transform: translateY(0); }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.08);
+            border-color: var(--text-muted);
+        }
+
+        .btn-success {
+            background: var(--success);
+        }
+
+        .btn-success:hover {
+            background: #059669;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        /* === QR Code Section === */
+        .qr-container {
+            margin-top: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .qr-display {
+            background: white;
+            padding: 20px;
+            border-radius: var(--radius-md);            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 200px;
+            min-height: 200px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .qr-display img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .qr-placeholder {
+            color: #666;
+            font-size: 0.95rem;
+            text-align: center;
+        }
+
+        .qr-info {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            max-width: 400px;
+            line-height: 1.5;
+        }
+
+        /* === Word Counter Stats === */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: var(--bg-input);
+            padding: 18px 12px;
+            border-radius: var(--radius-md);
+            text-align: center;
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+        }
+        .stat-value {
+            display: block;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* === Name Generator === */
+        .name-display {
+            font-size: 2rem;
+            font-weight: 700;
+            text-align: center;
+            margin: 25px 0;
+            color: var(--text-primary);
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            background: var(--bg-input);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .name-display:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .name-display.empty {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        /* === Color Palette === */
+        .palette-container {
+            display: flex;
+            height: 180px;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            margin: 20px 0;
+            border: 1px solid var(--border-color);            box-shadow: var(--shadow-sm);
+        }
+
+        .color-box {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            cursor: pointer;
+            transition: flex 0.3s ease;
+            position: relative;
+            min-width: 50px;
+        }
+
+        .color-box:hover { flex: 1.5; }
+
+        .color-box .hex-code {
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            font-family: monospace;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .color-box:hover .hex-code {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .palette-instruction {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        /* === Toast Notification === */
+        .toast {
+            position: fixed;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);            background: var(--bg-card);
+            color: var(--text-primary);
+            padding: 14px 24px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-md), 0 0 20px var(--primary-glow);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            transition: transform 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.success { border-left: 4px solid var(--success); }
+        .toast.error { border-left: 4px solid var(--error); }
+
+        .toast-icon {
+            font-size: 1.2rem;
+        }
+
+        /* === Loading Spinner === */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .btn.loading {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        .btn.loading .btn-text { display: none; }
+        .btn.loading .spinner { display: inline-block; }
+        .btn .spinner { display: none; }
+        /* === Responsive === */
+        @media (max-width: 768px) {
+            .logo { font-size: 2.3rem; }
+            .tagline { font-size: 1rem; }
+            
+            .nav-tabs { gap: 8px; }
+            .nav-btn { padding: 10px 14px; font-size: 0.9rem; }
+            
+            .tool-section { padding: 22px 18px; }
+            .tool-title { font-size: 1.4rem; }
+            
+            .stats-grid { grid-template-columns: 1fr; }
+            
+            .palette-container { 
+                flex-direction: column; 
+                height: 280px; 
+            }
+            
+            .btn-group { flex-direction: column; }
+            .btn { max-width: 100%; }
+            
+            .name-display { font-size: 1.6rem; }
+        }
+
+        @media (max-width: 480px) {
+            .container { padding: 15px; }
+            header { padding: 30px 15px 25px; }
+            .logo { font-size: 2rem; }
+            .tool-section { padding: 20px 15px; border-radius: 16px; }
+        }
+
+        /* === Utility Classes === */
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .mt-20 { margin-top: 20px; }
+        .mb-10 { margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <!-- Background Glow Effects -->
+    <div class="bg-glow"></div>
+    <div class="bg-glow"></div>
+    <div class="bg-glow"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1 class="logo">⚡ REZEN</h1>
+            <p class="tagline">Smart Tools For Everyone</p>
+        </header>
+        <!-- Navigation Tabs -->
+        <nav class="nav-tabs">
+            <button class="nav-btn active" data-target="qr-tool">
+                🔗 QR Code
+            </button>
+            <button class="nav-btn" data-target="word-tool">
+                📝 Word Counter
+            </button>
+            <button class="nav-btn" data-target="name-tool">
+                🎲 Name Generator
+            </button>
+            <button class="nav-btn" data-target="color-tool">
+                🎨 Color Palette
+            </button>
+        </nav>
+
+        <!-- ===== QR CODE GENERATOR ===== -->
+        <section id="qr-tool" class="tool-section active">
+            <div class="tool-header">
+                <h2 class="tool-title">QR Code Generator</h2>
+                <p class="tool-desc">أنشئ رمز استجابة سريعة لأي محتوى: روابط، أرقام، إيميلات، أو نصوص</p>
+            </div>
+
+            <div class="input-group">
+                <label for="qr-input">أدخل المحتوى</label>
+                <input type="text" id="qr-input" placeholder="https://example.com أو 01012345678 أو email@test.com" autocomplete="off">
+            </div>
+
+            <button class="btn" id="qr-generate-btn" onclick="generateQR()">
+                <span class="btn-text">🔗 إنشاء QR Code</span>
+                <span class="spinner"></span>
+            </button>
+
+            <div class="qr-container">
+                <div class="qr-display" id="qr-display">
+                    <p class="qr-placeholder">سيظهر رمز الـ QR هنا بعد الإنشاء</p>
+                </div>
+                <p class="qr-info" id="qr-info" style="display:none;">
+                    <strong>نوع المحتوى:</strong> <span id="qr-type"></span><br>
+                    <small>امسح الرمز باستخدام كاميرا هاتفك</small>
+                </p>
+            </div>
+
+            <div class="btn-group" id="qr-actions" style="display:none;">
+                <button class="btn btn-success" onclick="downloadQR()">
+                    📥 تحميل PNG
+                </button>
+                <button class="btn btn-secondary" onclick="copyQRContent()">
+                    📋 نسخ المحتوى                </button>
+            </div>
+        </section>
+
+        <!-- ===== WORD COUNTER ===== -->
+        <section id="word-tool" class="tool-section">
+            <div class="tool-header">
+                <h2 class="tool-title">Word Counter</h2>
+                <p class="tool-desc">عد الكلمات، الحروف، والأسطر بدقة مع تحديث فوري</p>
+            </div>
+
+            <div class="input-group">
+                <label for="wc-input">أدخل النص</label>
+                <textarea id="wc-input" placeholder="اكتب أو الصق النص هنا للتحليل..." oninput="countWords()"></textarea>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-value" id="wc-words">0</span>
+                    <span class="stat-label">كلمات</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" id="wc-chars">0</span>
+                    <span class="stat-label">حروف</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" id="wc-lines">0</span>
+                    <span class="stat-label">أسطر</span>
+                </div>
+            </div>
+
+            <div class="btn-group mt-20">
+                <button class="btn btn-secondary" onclick="clearWordCounter()">
+                    🗑️ مسح النص
+                </button>
+                <button class="btn btn-secondary" onclick="copyTextContent()">
+                    📋 نسخ النص
+                </button>
+            </div>
+        </section>
+
+        <!-- ===== NAME GENERATOR ===== -->
+        <section id="name-tool" class="tool-section">
+            <div class="tool-header">
+                <h2 class="tool-title">Random Name Generator</h2>
+                <p class="tool-desc">أسماء عصرية وتقنية للمشاريع، الألعاب، القنوات، والشركات</p>
+                            </div>
+
+            <div class="input-group">
+                <label for="name-category">اختر الفئة</label>
+                <select id="name-category">
+                    <option value="tech">🔧 شركات تقنية (Tech)</option>
+                    <option value="gaming">🎮 ألعاب (Gaming)</option>
+                    <option value="creative">🎨 مشاريع إبداعية (Creative)</option>
+                    <option value="startup">🚀 ستارت أب (Startup)</option>
+                    <option value="cyber">🌐 سيبر بانك (Cyber)</option>
+                </select>
+            </div>
+
+            <div class="name-display empty" id="name-display">اضغط "توليد اسم" للبدء</div>
+
+            <button class="btn" onclick="generateName()">
+                🎲 توليد اسم جديد
+            </button>
+
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="copyGeneratedName()">
+                    📋 نسخ الاسم
+                </button>
+            </div>
+        </section>
+
+        <!-- ===== COLOR PALETTE ===== -->
+        <section id="color-tool" class="tool-section">
+            <div class="tool-header">
+                <h2 class="tool-title">Color Palette Generator</h2>
+                <p class="tool-desc">لوحة ألوان متناسقة للتصميم. اضغط على أي لون لنسخ كود HEX</p>
+            </div>
+
+            <p class="palette-instruction">👆 اضغط على أي لون لنسخ كود HEX تلقائيًا</p>
+            
+            <div class="palette-container" id="palette-display">
+                <!-- Colors injected by JS -->
+            </div>
+
+            <button class="btn" onclick="generatePalette()">
+                🎨 توليد ألوان جديدة
+            </button>
+        </section>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <span class="toast-icon">✓</span>
+        <span class="toast-message">تم النسخ بنجاح!</span>
+    </div>
+
+    <script>
+        // ==================== GLOBAL UTILITIES ====================
+        
+        // Toast Notification System
+        function showToast(message, type = 'success', duration = 2000) {
+            const toast = document.getElementById('toast');
+            const toastMsg = toast.querySelector('.toast-message');
+            const toastIcon = toast.querySelector('.toast-icon');
+            
+            toastMsg.textContent = message;
+            toast.className = 'toast ' + type;
+            toastIcon.textContent = type === 'success' ? '✓' : '✕';
+            
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, duration);
+        }
+
+        // Copy to Clipboard with proper API
+        async function copyToClipboard(text, successMsg = 'تم النسخ بنجاح!') {
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast(successMsg, 'success');
+                return true;
+            } catch (err) {
+                // Fallback for older browsers
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast(successMsg, 'success');
+                    return true;
+                } catch (e) {
+                    showToast('فشل النسخ، حاول مرة أخرى', 'error');
+                    return false;
+                } finally {
+                    document.body.removeChild(textarea);
+                }
+            }
+        }
+
+        // Button Loading State
+        function setLoading(btn, isLoading) {
+            if (isLoading) {
+                btn.classList.add('loading');
+                btn.disabled = true;
+            } else {
+                btn.classList.remove('loading');
+                btn.disabled = false;
+            }
+        }
+
+        // ==================== NAVIGATION ====================
+        
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Remove active from all
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tool-section').forEach(s => s.classList.remove('active'));
+                
+                // Add active to clicked
+                this.classList.add('active');
+                const target = this.getAttribute('data-target');
+                document.getElementById(target).classList.add('active');
+            });
+        });
+
+        // ==================== QR CODE GENERATOR ====================
+        
+        let currentQRContent = '';
+        let currentQRType = '';
+
+        // Detect content type and format accordingly
+        function formatContentForQR(input) {
+            const trimmed = input.trim();
+            
+            // Check if it's a phone number (Arabic/Egyptian format or international)
+            if (/^(\+?20|0)?1[0-2]{1}[0-9]{8}$/.test(trimmed) || /^\+?[1-9]\d{1,14}$/.test(trimmed.replace(/[\s\-\(\)]/g, ''))) {
+                // Format for WhatsApp: remove leading 0 or +20, add country code
+                let phone = trimmed.replace(/^(\+20|0020|0)/, '20');
+                phone = phone.replace(/\D/g, ''); // Remove non-digits
+                return { content: `https://wa.me/${phone}`, type: 'WhatsApp' };
+            }
+            
+            // Check if it's an email
+            if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+                return { content: `mailto:${trimmed}`, type: 'Email' };
+            }
+            
+            // Check if it's a URL
+            if (/^https?:\/\//i.test(trimmed) || /^www\./i.test(trimmed)) {
+                let url = trimmed;
+                if (!/^https?:\/\//i.test(url)) {
+                    url = 'https://' + url;
+                }
+                return { content: url, type: 'Website' };
+            }
+            
+            // Default: plain text
+            return { content: trimmed, type: 'نص عادي' };
+        }
+
+        async function generateQR() {
+            const input = document.getElementById('qr-input');
+            const display = document.getElementById('qr-display');
+            const info = document.getElementById('qr-info');
+            const typeSpan = document.getElementById('qr-type');
+            const actions = document.getElementById('qr-actions');
+            const btn = document.getElementById('qr-generate-btn');
+            
+            const value = input.value.trim();
+            
+            if (!value) {
+                showToast('الرجاء إدخال محتوى أولاً', 'error');
+                input.focus();
+                return;
+            }
+
+            // Show loading
+            setLoading(btn, true);
+            display.innerHTML = '<div class="spinner" style="border-color: #7C3AED; border-top-color: transparent;"></div>';
+
+            // Format content based on type
+            const formatted = formatContentForQR(value);
+            currentQRContent = formatted.content;
+            currentQRType = formatted.type;
+
+            try {
+                // Use QR Server API (free, no key required)
+                const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(currentQRContent)}&margin=10&format=png`;
+                
+                // Create image with error handling
+                const img = new Image();
+                img.onload = function() {
+                    display.innerHTML = '';
+                    display.appendChild(img);
+                    info.style.display = 'block';
+                    typeSpan.textContent = currentQRType;
+                    actions.style.display = 'flex';
+                    setLoading(btn, false);
+                    showToast('تم إنشاء QR Code بنجاح! ✓', 'success');
+                };
+                img.onerror = function() {
+                    display.innerHTML = '<p class="qr-placeholder" style="color:#ef4444">حدث خطأ أثناء الإنشاء</p>';
+                    setLoading(btn, false);
+                    showToast('فشل إنشاء الرمز، حاول مرة أخرى', 'error');
+                };
+                img.src = qrUrl;
+                
+            } catch (error) {
+                display.innerHTML = '<p class="qr-placeholder" style="color:#ef4444">حدث خطأ</p>';
+                setLoading(btn, false);
+                showToast('حدث خطأ غير متوقع', 'error');
+            }
+        }
+
+        // Allow Enter key to generate QR
+        document.getElementById('qr-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') generateQR();
+        });
+
+        // Download QR as PNG
+        async function downloadQR() {
+            const img = document.querySelector('#qr-display img');
+            if (!img || !img.src) {
+                showToast('لا يوجد رمز QR للتحميل', 'error');
+                return;
+            }
+
+            try {
+                // Fetch the image as blob
+                const response = await fetch(img.src);
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+                
+                // Create download link
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `rezen-qr-${Date.now()}.png`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                // Cleanup
+                URL.revokeObjectURL(url);
+                showToast('تم تحميل الصورة بنجاح! 📥', 'success');
+            } catch (error) {
+                // Fallback: open in new tab
+                window.open(img.src, '_blank');
+                showToast('تم فتح الصورة في نافذة جديدة', 'success');
+            }
+        }
+
+        // Copy QR content
+        function copyQRContent() {
+            if (currentQRContent) {
+                copyToClipboard(currentQRContent, 'تم نسخ محتوى الـ QR! 📋');
+            }
+        }
+
+        // ==================== WORD COUNTER ====================
+        
+        function countWords() {
+            const text = document.getElementById('wc-input').value;
+            
+            // Characters (with and without spaces)
+            const chars = text.length;
+            document.getElementById('wc-chars').textContent = chars.toLocaleString('ar-EG');
+            
+            // Words - handle Arabic and English properly
+            const words = text.trim().split(/[\s\n]+/).filter(w => w.length > 0);
+            document.getElementById('wc-words').textContent = words.length.toLocaleString('ar-EG');
+            
+            // Lines
+            const lines = text === '' ? 0 : text.split(/\n/).length;
+            document.getElementById('wc-lines').textContent = lines.toLocaleString('ar-EG');
+        }
+        
+        function clearWordCounter() {
+            document.getElementById('wc-input').value = '';
+            countWords();
+            showToast('تم مسح النص', 'success');
+        }
+        
+        function copyTextContent() {
+            const text = document.getElementById('wc-input').value;
+            if (text.trim()) {
+                copyToClipboard(text, 'تم نسخ النص! 📋');
+            } else {
+                showToast('لا يوجد نص لنسخه', 'error');
+            }
+        }
+        
+        // Initialize word counter
+        countWords();
+        
+        // ==================== NAME GENERATOR ====================
+        
+        // Expanded name database with 100+ unique names
+        const nameDatabase = {
+            tech: [
+                "NeonRaider", "ZeroGravity", "StormBreaker", "CyberNova", "PixelForge",
+                "DarkPulse", "QuantumRush", "ShadowByte", "CodeVortex", "DataNexus",
+                "CloudPulse", "TechNova", "ByteWave", "LogicSphere", "NetFlux",
+                "CyberLink", "DataForge", "CodePulse", "TechVibe", "PixelNexus",
+                "QuantumByte", "NeonFlux", "ShadowCore", "StormCode", "VoidTech",
+                "CyberFlux", "DataPulse", "CodeWave", "TechForge", "PixelFlux",
+                "NovaByte", "FluxCore", "PulseWave", "NexusCode", "VortexTech",
+                "ByteForge", "WavePulse", "CoreFlux", "FluxByte", "PulseNexus"
+            ],
+            gaming: [
+                "ShadowStrike", "NeonRaider", "VoidWalker", "PixelHunter", "CyberSoul",
+                "IronClad", "StormBreaker", "GhostProtocol", "ZeroGravity", "NightFall",
+                "DarkVenom", "PhantomBlade", "CrimsonEdge", "ThunderFury", "FrostBite",
+                "BlazeFang", "ShadowFang", "NeonBlade", "VoidStrike", "CyberFury",
+                "StormFang", "PixelBlade", "IronFury", "GhostBlade", "NightStrike",
+                "DarkFury", "PhantomStrike", "CrimsonFang", "ThunderBlade", "FrostFang",
+                "BlazeStrike", "ShadowBlade", "NeonFury", "VoidFang", "CyberBlade",
+                "StormStrike", "PixelFury", "IronBlade", "GhostFang", "NightBlade"
+            ],
+            creative: [
+                "ArtisticMind", "CreateHub", "DesignFlow", "Visionary", "IdeaSpark",
+                "ColorWave", "DreamScape", "SketchBook", "PureForm", "ZenStudio",
+                "CreativePulse", "ArtFlux", "DesignNexus", "VisionForge", "IdeaWave",
+                "ColorForge", "DreamFlux", "SketchPulse", "PureWave", "ZenFlux",
+                "CreativeCore", "ArtPulse", "DesignWave", "VisionPulse", "IdeaFlux",
+                "ColorPulse", "DreamWave", "SketchFlux", "PurePulse", "ZenWave",
+                "CreativeFlux", "ArtWave", "DesignPulse", "VisionWave", "IdeaPulse",
+                "ColorNexus", "DreamPulse", "SketchWave", "PureFlux", "ZenPulse"
+            ],
+            startup: [
+                "LaunchPad", "GrowthHub", "ScaleUp", "VentureFlow", "StartupPulse",
+                "InnovateLab", "BuildForge", "RiseUp", "NextGen", "FutureFlow",
+                "LaunchWave", "GrowthFlux", "ScalePulse", "VentureWave", "StartupFlux",
+                "InnovatePulse", "BuildWave", "RiseFlux", "NextWave", "FuturePulse",
+                "LaunchFlux", "GrowthWave", "ScaleFlux", "VenturePulse", "StartupWave",
+                "InnovateFlux", "BuildPulse", "RiseWave", "NextFlux", "FutureWave",
+                "LaunchPulse", "GrowthPulse", "ScaleWave", "VentureFlux", "StartupNexus",
+                "InnovateWave", "BuildFlux", "RisePulse", "NextPulse", "FutureFlux"
+            ],
+            cyber: [
+                "CyberPunk", "NeonCity", "DigitalGhost", "DataRunner", "CodeWalker",
+                "NetPhantom", "ByteRider", "PixelRebel", "CyberWolf", "NeonWolf",
+                "DigitalWolf", "DataWolf", "CodeWolf", "NetWolf", "ByteWolf",
+                "CyberFox", "NeonFox", "DigitalFox", "DataFox", "CodeFox",
+                "NetFox", "ByteFox", "CyberHawk", "NeonHawk", "DigitalHawk",
+                "DataHawk", "CodeHawk", "NetHawk", "ByteHawk", "CyberRaven",
+                "NeonRaven", "DigitalRaven", "DataRaven", "CodeRaven", "NetRaven",
+                "ByteRaven", "CyberViper", "NeonViper", "DigitalViper", "DataViper"
+            ]
+        };
+
+        let lastGeneratedNames = [];
+        const MAX_HISTORY = 5; // Prevent immediate repetition
+
+        function generateName() {
+            const category = document.getElementById('name-category').value;
+            const names = nameDatabase[category];
+            const display = document.getElementById('name-display');
+            
+            // Filter out recently used names
+            let availableNames = names.filter(name => !lastGeneratedNames.includes(name));
+            
+            // If all names were used, reset history
+            if (availableNames.length === 0) {
+                lastGeneratedNames = [];
+                availableNames = names;
+            }
+            
+            // Pick random name
+            const randomIndex = Math.floor(Math.random() * availableNames.length);
+            const newName = availableNames[randomIndex];
+            
+            // Update display with animation
+            display.classList.remove('empty');
+            display.style.opacity = '0';
+            display.style.transform = 'scale(0.95)';
+            
+            setTimeout(() => {
+                display.textContent = newName;
+                display.style.opacity = '1';
+                display.style.transform = 'scale(1)';
+            }, 150);
+            
+            // Update history
+            lastGeneratedNames.push(newName);
+            if (lastGeneratedNames.length > MAX_HISTORY) {
+                lastGeneratedNames.shift();
+            }
+            
+            showToast('اسم جديد تم توليده! ✨', 'success');
+        }
+
+        function copyGeneratedName() {
+            const name = document.getElementById('name-display').textContent;
+            if (name && !name.includes('اضغط')) {
+                copyToClipboard(name, 'تم نسخ الاسم! 📋');
+            } else {
+                showToast('قم بتوليد اسم أولاً', 'error');
+            }
+        }
+
+        // ==================== COLOR PALETTE ====================
+        
+        function generateRandomColor() {
+            // Generate more visually appealing colors
+            const hue = Math.floor(Math.random() * 360);
+            const saturation = 60 + Math.floor(Math.random() * 30); // 60-90%
+            const lightness = 45 + Math.floor(Math.random() * 20); // 45-65%
+            
+            // Convert HSL to HEX
+            return hslToHex(hue, saturation, lightness);
+        }
+
+        function hslToHex(h, s, l) {
+            l /= 100;
+            const a = s * Math.min(l, 1 - l) / 100;
+            const f = n => {
+                const k = (n + h / 30) % 12;
+                const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+                return Math.round(255 * color).toString(16).padStart(2, '0');
+            };
+            return `#${f(0)}${f(8)}${f(4)}`.toUpperCase();
+        }
+
+        function generatePalette() {
+            const container = document.getElementById('palette-display');
+            container.innerHTML = '';
+            
+            // Generate 5 harmonious colors
+            const baseHue = Math.floor(Math.random() * 360);
+            
+            for (let i = 0; i < 5; i++) {
+                // Create color variations from base hue
+                const hue = (baseHue + i * 45) % 360;
+                const saturation = 65 + Math.floor(Math.random() * 25);
+                const lightness = 40 + Math.floor(Math.random() * 30);
+                const color = hslToHex(hue, saturation, lightness);
+                
+                const colorBox = document.createElement('div');
+                colorBox.className = 'color-box';
+                colorBox.style.backgroundColor = color;
+                colorBox.setAttribute('data-hex', color);
+                colorBox.onclick = function() {
+                    copyToClipboard(color, `تم نسخ ${color}! 🎨`);
+                    // Visual feedback
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 150);
+                };
+                
+                const hexSpan = document.createElement('span');
+                hexSpan.className = 'hex-code';
+                hexSpan.textContent = color;
+                
+                colorBox.appendChild(hexSpan);
+                container.appendChild(colorBox);
+            }
+            
+            showToast('تم توليد لوحة ألوان جديدة! 🎨', 'success');
+        }
+
+        // Generate initial palette on load
+        generatePalette();
+
+        // ==================== INITIALIZATION ====================
+        
+        // Handle page load animations
+        window.addEventListener('load', function() {
+            // Add subtle entrance animation to cards
+            document.querySelectorAll('.tool-section').forEach((section, index) => {
+                section.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+
+        // Keyboard shortcuts for better UX
+        document.addEventListener('keydown', function(e) {
+            // Ctrl/Cmd + K to focus search (future feature placeholder)
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                // Could add search functionality here
+            }
+        });
+
+        // Prevent context menu on QR image for better mobile experience
+        document.addEventListener('contextmenu', function(e) {
+            if (e.target.closest('.qr-display img')) {
+                e.preventDefault();
+            }
+        });
+
+        // Add smooth scroll behavior for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Handle visibility change to pause animations if needed
+        document.addEventListener('visibilitychange', function() {
+            // Could pause heavy animations when tab is not visible
+            if (document.hidden) {
+                // Pause logic here if needed
+            }
+        });
+
+    </script>
+</body>
+</html>
